@@ -20,7 +20,7 @@ A clickable mock of the Ankar platform built around Wella's needs from the 9 Dec
 
 ## Run it
 
-Requires Node 20+.
+Requires Node 22+.
 
 ```bash
 npm install
@@ -38,6 +38,21 @@ npm run dev            # opens http://localhost:5173
 
 - Model: `claude-opus-5-5`. Server-side refusal fallback is enabled (`fallbacks: "default"`). Override with `ASSISTANT_MODEL` / `ASSISTANT_EFFORT` in `.env` (default effort `medium`; `low` answers faster).
 - Tools: `list_monitoring_results`, `get_patent_analysis`, `search_formulations`, `get_formulation`, `precheck_formulation`, `market_watch` (see `server/tools.ts`).
+
+## Put it online (Vercel)
+
+The repo is set up to deploy as-is on [Vercel](https://vercel.com) (the free Hobby plan is enough):
+
+1. In Vercel, choose **Add New… → Project**, import `ankar-wella-demo` from GitHub, and keep the default settings. `vercel.json` already sets the build command.
+2. Before clicking **Deploy**, open **Environment Variables** and add:
+   - `ANTHROPIC_API_KEY`: your key, for live Assistant answers.
+   - `DEMO_ACCESS_CODE`: a code of your choice. Anyone can open the link, but only people who enter this code (Assistant → settings ⚙ → *Access code*) get live Claude answers, which spend your API credit. Everyone else gets the scripted offline answers. Leave it unset to make live answers open to anyone with the link.
+   - Optional: `ASSISTANT_MODEL`, `ASSISTANT_EFFORT`.
+3. Deploy. You get a `*.vercel.app` link, and every push to `main` redeploys it. If you change an environment variable later, redeploy so it takes effect.
+
+How it works: `npm run build:vercel` (`scripts/build-vercel.mjs`) writes Vercel's Build Output API layout to `.vercel/output`. That holds the static app, the Assistant as one bundled Node function at `/api/assistant` (`server/vercel.ts`, streaming, 60 s limit), and an SPA fallback so deep links work. The data is generated in the browser and in the function, so no database is needed.
+
+To check that it's working, open the link, then **Patent Monitoring**, and ask the Assistant a question. The header badge disappears when live answers are on. *Offline mode* means the key or the access code is missing.
 
 ## Suggested 10-minute walkthrough
 
@@ -67,7 +82,8 @@ More screenshots: [patent detail](docs/screenshots/patent-detail.png) · [meetin
 ## Structure
 
 ```
-server/            Assistant API (Claude + tools), served by the Vite dev server
+server/            Assistant API (Claude + tools), served by the Vite dev server locally and as a Vercel function online
+scripts/           build-vercel.mjs: Vercel Build Output API build
 src/data/          Demo data generators + the claim-matching engine (engine.ts)
 src/pages/         Monitoring, PatentDetail, Formulations, Meetings, MarketWatch, PreCheck, Configure
 src/components/    Sidebar, AssistantPanel, UI primitives

@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { getFormulation } from "../src/data/formulations";
 import { CURRENT_WEEK } from "../src/data/patents";
@@ -30,6 +31,18 @@ const SYSTEM = `You are the Ankar Assistant, embedded in Ankar — an AI platfor
 
 type Emit = (ev: Record<string, unknown>) => void;
 
+// When DEMO_ACCESS_CODE is set (e.g. on a public Vercel link), the live API is only used
+// for requests that send the matching code; everyone else gets the scripted answers.
+function unlocked(req: IncomingMessage) {
+  const required = process.env.DEMO_ACCESS_CODE;
+  if (!required) return true;
+  const sent = req.headers["x-demo-code"];
+  if (typeof sent !== "string") return false;
+  const a = Buffer.from(sent);
+  const b = Buffer.from(required);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 async function readBody(req: IncomingMessage) {
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
@@ -48,6 +61,11 @@ export async function handleAssistant(req: IncomingMessage, res: ServerResponse)
 
   res.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
   const emit: Emit = (ev) => res.write(JSON.stringify(ev) + "\n");
+
+  if (!unlocked(req)) {
+    await offline(prompt, ctx, emit, true);
+    return res.end();
+  }
 
   const userContent: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (ctx.label || ctx.detail) userContent.push({ type: "text", text: `<ui_context>\n${ctx.label ?? ""}\n${ctx.detail ?? ""}\n</ui_context>` });
@@ -129,9 +147,10 @@ function describeError(err: unknown) {
 
 // ———————————— Offline mode: scripted answers built from the same demo data ————————————
 
-async function offline(prompt: string, ctx: { label?: string; detail?: string }, emit: Emit) {
-  emit({ t: "mode", mode: "offline" });
-  const text = scripted(prompt, ctx);
+async function offline(prompt: string, ctx: { label?: string; detail?: string }, emit: Emit, locked = false) {
+  emit({ t: "mode", mode: "offline", locked });
+  let text = scripted(prompt, ctx);
+  if (locked) text = text.replace("connect an API key for full analysis", "enter the demo access code in Assistant settings for live answers");
   emit({ t: "tool", label: "Reading workspace data" });
   await sleep(500);
   for (const chunk of text.match(/[\s\S]{1,24}/g) ?? []) {

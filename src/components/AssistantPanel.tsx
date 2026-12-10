@@ -13,6 +13,15 @@ type Msg = { role: "user"; text: string } | { role: "assistant"; text: string; s
 
 type Mode = "live" | "offline" | "unknown";
 
+const CODE_KEY = "ankar-wella-demo-code";
+const storedCode = () => {
+  try {
+    return localStorage.getItem(CODE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
+
 export function AssistantPanel({ wide }: { wide?: boolean }) {
   const { setAssistantOpen, context, pendingPrompt, consumePrompt } = useStore();
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -21,6 +30,8 @@ export function AssistantPanel({ wide }: { wide?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<Mode>("unknown");
   const [model, setModel] = useState("");
+  const [locked, setLocked] = useState(false);
+  const [code, setCode] = useState(storedCode);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showTips, setShowTips] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
@@ -48,7 +59,7 @@ export function AssistantPanel({ wide }: { wide?: boolean }) {
       try {
         const res = await fetch("/api/assistant", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(storedCode() ? { "X-Demo-Code": storedCode() } : {}) },
           body: JSON.stringify({ history: historyRef.current, prompt: text, context: { label: context.label, detail: context.detail } }),
         });
         if (!res.body) throw new Error(`Assistant unavailable (${res.status})`);
@@ -69,6 +80,7 @@ export function AssistantPanel({ wide }: { wide?: boolean }) {
             else if (ev.t === "tool") patch((a) => ({ ...a, steps: [...a.steps.map((s) => ({ ...s, done: true })), { label: ev.label, done: false }] }));
             else if (ev.t === "mode") {
               setMode(ev.mode);
+              setLocked(!!ev.locked);
               if (ev.model) setModel(ev.model);
             } else if (ev.t === "history") setHistory(ev.messages);
             else if (ev.t === "error") patch((a) => ({ ...a, error: ev.message }));
@@ -106,6 +118,36 @@ export function AssistantPanel({ wide }: { wide?: boolean }) {
               <div className="mb-2 font-semibold">Assistant settings</div>
               <Row k="Mode" v={mode === "live" ? "Live (Claude API)" : mode === "offline" ? "Offline – scripted demo answers" : "Not connected yet"} />
               {model && <Row k="Model" v={model} />}
+              {locked && (
+                <form
+                  className="mt-3 rounded-lg bg-amber-50 p-2.5 ring-1 ring-amber-200"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    try {
+                      localStorage.setItem(CODE_KEY, code.trim());
+                    } catch {
+                      /* private mode: the code just won't persist */
+                    }
+                    setMsgs([]);
+                    setHistory([]);
+                    setMode("unknown");
+                    setLocked(false);
+                    setSettingsOpen(false);
+                  }}
+                >
+                  <div className="mb-1.5 text-[12px] text-amber-800">Enter the demo access code to use live Claude answers.</div>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="password"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      placeholder="Access code"
+                      className="h-8 min-w-0 flex-1 rounded-md border border-line bg-white px-2 text-[12.5px] outline-none focus:border-brand"
+                    />
+                    <button className="h-8 rounded-md bg-brand px-2.5 text-[12.5px] font-medium text-white hover:bg-brand-hover">Unlock</button>
+                  </div>
+                </form>
+              )}
               <Row k="Workspace data" v="Monitoring results, 10,412 formulations, Mintel products, Wella portfolio" />
               <button
                 className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] text-red-600 hover:underline"
