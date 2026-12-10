@@ -97,7 +97,6 @@ export function Sidebar() {
       <div className="mx-2 mb-3 border-t border-line-strong" />
       <nav className="scroll-thin flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
         <NavItem item={{ to: "/configure", label: "Configure", icon: SlidersHorizontal }} collapsed={collapsed} />
-        {!collapsed && <div className="mt-3 mb-1 px-3 text-[11px] font-semibold tracking-wider text-faint uppercase">Wella IP workflows</div>}
         {main.map((i) => (
           <NavItem key={i.to} item={i} collapsed={collapsed} />
         ))}
