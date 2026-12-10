@@ -4,6 +4,8 @@ A clickable mock of the Ankar platform built around Wella's needs from the 9 Dec
 
 > **All data is fictional.** Patent numbers, claims, formulations, Mintel products and Wella patents are generated for the demo. Real company names are used for realism, but no document or product here is real. Don't share outside the demo context.
 
+![Patent Monitoring](docs/screenshots/monitoring.png)
+
 ## What it shows
 
 | Wella pain point (from the call) | Where in the demo |
@@ -50,6 +52,8 @@ npm run dev            # opens http://localhost:5173
 9. **Assistant**: ask "Which granted patents create FTO risk for products on the market?" or "Prepare talking points for the December monitoring meeting".
 
 Use **Settings → Reset demo state** between sessions. Statuses, flags, comments and decisions are stored in the browser's localStorage.
+
+More screenshots: [patent detail](docs/screenshots/patent-detail.png) · [meetings](docs/screenshots/meetings.png) · [market watch](docs/screenshots/market-watch.png) · [pre-check](docs/screenshots/precheck.png)
 
 ## Customise
 
