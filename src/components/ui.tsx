@@ -1,3 +1,4 @@
+import { saveFile } from "../lib/platform";
 import { X } from "lucide-react";
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { ElementStatus, Recommendation, Relation, Risk } from "../data/types";
@@ -295,10 +296,5 @@ export const fmtDate = (iso?: string) =>
 
 export function downloadDoc(filename: string, title: string, bodyHtml: string) {
   const html = `<html><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45}h1{font-size:16pt}h2{font-size:13pt;margin-top:16pt}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4pt 6pt;vertical-align:top;font-size:10pt}th{background:#eee}</style></head><body>${bodyHtml}</body></html>`;
-  const blob = new Blob([html], { type: "application/msword" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return saveFile(filename, html, "application/msword");
 }

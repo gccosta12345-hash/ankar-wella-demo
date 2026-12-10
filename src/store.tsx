@@ -107,7 +107,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const toastId = useRef(0);
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(data));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch {
+      /* storage unavailable (private mode, sandboxed frame): state lasts for this visit */
+    }
   }, [data]);
 
   const toast = useCallback((text: string) => {

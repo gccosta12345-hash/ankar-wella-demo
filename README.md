@@ -54,6 +54,10 @@ How it works: `npm run build:vercel` (`scripts/build-vercel.mjs`) writes Vercel'
 
 To check that it's working, open the link, then **Patent Monitoring**, and ask the Assistant a question. The header badge disappears when live answers are on. *Offline mode* means the key or the access code is missing.
 
+## Share as a claude.ai artifact
+
+`npm run build:artifact` builds a version of the demo that runs as a claude.ai artifact (in `dist-artifact/`). It keeps navigation in memory, and the Assistant answers on the viewer's own Claude account with the same workspace tools, running in the page. If the viewer doesn't allow that, it falls back to the scripted answers. Exports are saved as `.html`, which Word opens. Reviewers comment with claude.ai's built-in artifact comments.
+
 ## Suggested 10-minute walkthrough
 
 1. **Configure**: the Wella workspace, editors (Isilay + four domain owners), connected data sources.

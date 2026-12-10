@@ -2,6 +2,8 @@ import { ArrowUp, BookOpen, Check, Lightbulb, Loader2, MessagesSquare, Mic, Pane
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { askInArtifact } from "../lib/artifactAssistant";
+import { IS_ARTIFACT } from "../lib/platform";
 import { useStore } from "../store";
 import { cx, IconButton } from "./ui";
 
@@ -56,7 +58,21 @@ export function AssistantPanel({ wide }: { wide?: boolean }) {
           if (last?.role === "assistant") copy[copy.length - 1] = fn(last);
           return copy;
         });
+      const onEvent = (ev: { t: string; [k: string]: unknown }) => {
+        if (ev.t === "text") patch((a) => ({ ...a, text: a.text + String(ev.v), steps: a.steps.map((s) => ({ ...s, done: true })) }));
+        else if (ev.t === "tool") patch((a) => ({ ...a, steps: [...a.steps.map((s) => ({ ...s, done: true })), { label: String(ev.label), done: false }] }));
+        else if (ev.t === "mode") {
+          setMode(ev.mode as Mode);
+          setLocked(!!ev.locked);
+          if (ev.model) setModel(String(ev.model));
+        } else if (ev.t === "history") setHistory(ev.messages as unknown[]);
+        else if (ev.t === "error") patch((a) => ({ ...a, error: String(ev.message) }));
+      };
       try {
+        if (IS_ARTIFACT) {
+          await askInArtifact({ prompt: text, ctx: { label: context.label, detail: context.detail }, history: historyRef.current, emit: onEvent });
+          return;
+        }
         const res = await fetch("/api/assistant", {
           method: "POST",
           headers: { "Content-Type": "application/json", ...(storedCode() ? { "X-Demo-Code": storedCode() } : {}) },
@@ -74,16 +90,7 @@ export function AssistantPanel({ wide }: { wide?: boolean }) {
           while ((nl = buf.indexOf("\n")) >= 0) {
             const line = buf.slice(0, nl).trim();
             buf = buf.slice(nl + 1);
-            if (!line) continue;
-            const ev = JSON.parse(line);
-            if (ev.t === "text") patch((a) => ({ ...a, text: a.text + ev.v, steps: a.steps.map((s) => ({ ...s, done: true })) }));
-            else if (ev.t === "tool") patch((a) => ({ ...a, steps: [...a.steps.map((s) => ({ ...s, done: true })), { label: ev.label, done: false }] }));
-            else if (ev.t === "mode") {
-              setMode(ev.mode);
-              setLocked(!!ev.locked);
-              if (ev.model) setModel(ev.model);
-            } else if (ev.t === "history") setHistory(ev.messages);
-            else if (ev.t === "error") patch((a) => ({ ...a, error: ev.message }));
+            if (line) onEvent(JSON.parse(line));
           }
         }
       } catch (e) {
@@ -116,7 +123,7 @@ export function AssistantPanel({ wide }: { wide?: boolean }) {
           {settingsOpen && (
             <div className="fadein absolute top-10 left-0 z-30 w-[300px] rounded-xl border border-line bg-white p-4 text-[13px] shadow-xl">
               <div className="mb-2 font-semibold">Assistant settings</div>
-              <Row k="Mode" v={mode === "live" ? "Live (Claude API)" : mode === "offline" ? "Offline – scripted demo answers" : "Not connected yet"} />
+              <Row k="Mode" v={mode === "live" ? (IS_ARTIFACT ? "Live (your Claude account)" : "Live (Claude API)") : mode === "offline" ? "Offline – scripted demo answers" : "Not connected yet"} />
               {model && <Row k="Model" v={model} />}
               {locked && (
                 <form

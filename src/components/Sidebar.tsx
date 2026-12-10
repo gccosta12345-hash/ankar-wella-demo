@@ -1,3 +1,4 @@
+import { IS_ARTIFACT } from "../lib/platform";
 import {
   Bell,
   CalendarCheck,
@@ -143,6 +144,7 @@ export function Sidebar() {
           <Avatar name={CURRENT_USER.name} size={26} />
           {!collapsed && CURRENT_USER.name}
         </div>
+        {IS_ARTIFACT && !collapsed && <div className="px-3 pt-1 text-[11.5px] text-faint">Demo · patents, products and formulations are fictional</div>}
       </div>
     </aside>
   );
