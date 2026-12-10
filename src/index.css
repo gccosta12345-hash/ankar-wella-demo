@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-canvas: #f2f2f5;
+  --color-panel: #f9f9fb;
+  --color-line: #e6e6eb;
+  --color-line-strong: #d9d9e0;
+  --color-ink: #17171c;
+  --color-muted: #6a6a75;
+  --color-faint: #9a9aa5;
+  --color-brand: #1f5cf5;
+  --color-brand-hover: #174fd8;
+  --color-brand-soft: #e0e9fd;
+  --color-brand-softer: #eef3fe;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: #d4d4dc transparent; }
+
+/* Markdown inside assistant messages */
+.md { font-size: 14px; line-height: 1.6; color: var(--color-ink); }
+.md p { margin: 0 0 .6em; }
+.md p:last-child { margin-bottom: 0; }
+.md ul, .md ol { margin: .3em 0 .7em; padding-left: 1.25em; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md li { margin: .15em 0; }
+.md h1, .md h2, .md h3, .md h4 { font-weight: 600; margin: .9em 0 .4em; line-height: 1.3; }
+.md h1 { font-size: 1.15em; } .md h2 { font-size: 1.08em; } .md h3, .md h4 { font-size: 1em; }
+.md strong { font-weight: 600; }
+.md code { background: #eeeef2; border-radius: 4px; padding: 0 4px; font-size: .9em; }
+.md table { border-collapse: collapse; width: 100%; margin: .5em 0 .8em; font-size: 12.5px; display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid var(--color-line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.md th { background: #f1f1f5; font-weight: 600; }
+.md blockquote { border-left: 3px solid var(--color-line-strong); padding-left: .8em; color: var(--color-muted); margin: .5em 0; }
+.md a { color: var(--color-brand); text-decoration: underline; }
+.md hr { border: 0; border-top: 1px solid var(--color-line); margin: .8em 0; }
+
+@keyframes shimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+.shimmer { background: linear-gradient(90deg, #eef0f5 0px, #f8f9fc 60px, #eef0f5 120px); background-size: 400px 100%; animation: shimmer 1.2s infinite linear; }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fadein { animation: fadein .25s ease-out both; }
