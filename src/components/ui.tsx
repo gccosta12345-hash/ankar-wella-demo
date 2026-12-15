@@ -123,12 +123,15 @@ export function StatusBadge({ status }: { status: PatentStatus }) {
   return <Badge tone={tone}>{status}</Badge>;
 }
 
-export function ElementIcon({ status }: { status: ElementStatus }) {
+// Claim-chart wording: "disclosure" for prior-art charts (does the earlier product disclose the
+// element?), "presence" for infringement/FTO charts (is the element literally present?).
+export function ElementIcon({ status, mode = "presence" }: { status: ElementStatus; mode?: "disclosure" | "presence" }) {
   const c = status === "met" ? "bg-emerald-500" : status === "partial" ? "bg-amber-400" : "bg-[#d4d4dc]";
-  const label = status === "met" ? "Met" : status === "partial" ? "Partly" : "Not met";
+  const label =
+    status === "partial" ? "Outside claimed range" : mode === "disclosure" ? (status === "met" ? "Disclosed" : "Not disclosed") : status === "met" ? "Present" : "Absent";
   return (
-    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted">
-      <span className={cx("h-2.5 w-2.5 rounded-full", c)} />
+    <span className="inline-flex items-start gap-1.5 text-[12px] leading-snug font-medium text-muted">
+      <span className={cx("mt-[3px] h-2.5 w-2.5 shrink-0 rounded-full", c)} />
       {label}
     </span>
   );

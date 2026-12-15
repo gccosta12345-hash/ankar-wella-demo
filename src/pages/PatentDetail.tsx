@@ -187,7 +187,7 @@ export default function PatentDetail() {
                     <Th className="w-[44px]">#</Th>
                     <Th>Claim 1 element</Th>
                     <Th>{form ? `Evidence in ${form.id}` : "Closest evidence"}</Th>
-                    <Th className="w-[92px]">Status</Th>
+                    <Th className="w-[128px]">{match?.relation === "prior-art" ? "Disclosure" : "Literal presence"}</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -198,7 +198,9 @@ export default function PatentDetail() {
                         <Td className="font-medium text-muted">1.{String.fromCharCode(97 + i)}</Td>
                         <Td>{el.text}</Td>
                         <Td className={cx(!r && "text-faint")}>{r ? r.evidence : el.kind === "novel" ? "Not found in any Wella formulation" : "—"}</Td>
-                        <Td>{r ? <ElementIcon status={r.status} /> : <ElementIcon status="not" />}</Td>
+                        <Td>
+                          <ElementIcon status={r ? r.status : "not"} mode={match?.relation === "prior-art" ? "disclosure" : "presence"} />
+                        </Td>
                       </tr>
                     );
                   })}
@@ -207,7 +209,11 @@ export default function PatentDetail() {
               {match && form && insight && (
                 <div className="flex flex-col gap-2 p-4">
                   <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                    <b className="font-semibold">{match.coverage === 1 ? "All elements met — literal overlap" : "Near-miss — outside claimed amounts/pH"}</b>
+                    <b className="font-semibold">{match.coverage === 1
+                        ? match.relation === "prior-art"
+                          ? "Every element disclosed — potential anticipation"
+                          : "Every element literally present"
+                        : "Near-miss — amount or pH outside the claimed range"}</b>
                     <RelationBadge relation={match.relation} />
                     <span className="text-muted">
                       {form.name} · {form.status}
@@ -271,7 +277,7 @@ export default function PatentDetail() {
                   )}
                 </>
               ) : (
-                <div className="px-4 py-6 text-[13px] text-muted">No formulation meets all elements of claim 1. At least one element (marked “Not met”) is absent from all 10,412 formulations.</div>
+                <div className="px-4 py-6 text-[13px] text-muted">No formulation meets all elements of claim 1. At least one element (marked “Absent”) is absent from all 10,412 formulations.</div>
               )}
             </Card>
 

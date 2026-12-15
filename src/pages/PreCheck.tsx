@@ -327,7 +327,7 @@ export default function PreCheck() {
                               <tr key={el.id} className="bg-white">
                                 <Td className="w-[45%] py-1.5 text-[12.5px]">{el.text}</Td>
                                 <Td className="py-1.5 text-[12.5px] text-muted">{res.evidence}</Td>
-                                <Td className="w-[90px] py-1.5">
+                                <Td className="w-[128px] py-1.5">
                                   <ElementIcon status={res.status} />
                                 </Td>
                               </tr>

@@ -207,7 +207,7 @@ export default function MarketWatch() {
                   <tr>
                     <Th>Claim element</Th>
                     <Th>Product evidence (est.)</Th>
-                    <Th>Status</Th>
+                    <Th className="w-[128px]">Literal presence</Th>
                   </tr>
                 </thead>
                 <tbody>

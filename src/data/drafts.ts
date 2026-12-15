@@ -55,11 +55,12 @@ export function draftKindFor(s: ScreeningResult, p: Patent): DraftKind {
   return "fto";
 }
 
-function elementRows(elements: ClaimElement[], m: FormulationMatch) {
+function elementRows(elements: ClaimElement[], m: FormulationMatch, mode: "disclosure" | "presence" = "disclosure") {
+  const label = (st: string) => (st === "partial" ? "Outside claimed range" : mode === "disclosure" ? (st === "met" ? "Disclosed" : "Not disclosed") : st === "met" ? "Present" : "Absent");
   return elements
     .map((e, i) => {
       const r = m.results.find((x) => x.elementId === e.id)!;
-      return `<tr><td>1.${String.fromCharCode(97 + i)}</td><td>${e.text}</td><td>${r.evidence}</td><td>${r.status === "met" ? "Disclosed" : r.status === "partial" ? "Partly disclosed" : "Not disclosed"}</td></tr>`;
+      return `<tr><td>1.${String.fromCharCode(97 + i)}</td><td>${e.text}</td><td>${r.evidence}</td><td>${label(r.status)}</td></tr>`;
     })
     .join("");
 }
@@ -129,7 +130,7 @@ export function buildDraft(kind: DraftKind, p: Patent, s: ScreeningResult) {
       return `<tr><td>${f.id} — ${f.name}</td><td>${f.status}</td><td>${d(f.firstMarketed ?? f.created)}</td></tr>`;
     })
     .join("")}</table>
-<h2>2. Claim chart (first product)</h2><table><tr><th>Feature</th><th>Claim 1</th><th>Formulation</th><th>Assessment</th></tr>${fto[0] ? elementRows(claim.elements, fto[0]) : ""}</table>
+<h2>2. Claim chart (first product)</h2><table><tr><th>Feature</th><th>Claim 1</th><th>Formulation</th><th>Assessment</th></tr>${fto[0] ? elementRows(claim.elements, fto[0], "presence") : ""}</table>
 <h2>3. Questions for counsel</h2><ol><li>Scope of claim 1 as granted/pending; likely amendments during prosecution.</li><li>Validity: search for prior art predating ${d(p.priorityDate)} (Ankar prior art search attached).</li><li>Design-around options within formulation constraints (see R&D pre-check).</li></ol>
 <p><i>Prepared by Ankar for review by Wella IP.</i></p>`;
   return { title: `FTO review request — ${p.number}`, filename: `FTO_${p.id}.doc`, html };
