@@ -7,7 +7,7 @@ import { screenFormulation } from "../data/engine";
 import { getFormulation, getFormulations } from "../data/formulations";
 import { getPatents } from "../data/patents";
 import type { Category, ClaimElement, ElementResult, Ingredient, Patent } from "../data/types";
-import { CURRENT_USER, useAssistantContext, useStore } from "../store";
+import { WELLA_IP_MANAGER, useAssistantContext, useStore } from "../store";
 
 interface Draft {
   name: string;
@@ -363,7 +363,7 @@ export default function PreCheck() {
 function IdfModal({ draft, results, onClose }: { draft: Draft; results: Result[]; onClose: () => void }) {
   const { toast } = useStore();
   const html = `<h1>Invention Disclosure Form — draft</h1>
-<p><b>Working title:</b> ${draft.name}<br/><b>Category:</b> ${draft.category}<br/><b>Submitted by:</b> R&D (prepared with Ankar)<br/><b>IP contact:</b> ${CURRENT_USER.name}</p>
+<p><b>Working title:</b> ${draft.name}<br/><b>Category:</b> ${draft.category}<br/><b>Submitted by:</b> R&D (prepared with Ankar)<br/><b>IP contact:</b> ${WELLA_IP_MANAGER}</p>
 <h2>1. Technical problem</h2><p>[Describe the performance gap addressed by this ${draft.category.toLowerCase()} — e.g. fibre damage, colour fastness, odour, stability.]</p>
 <h2>2. Proposed solution</h2><p>A ${draft.category.toLowerCase()} at pH ${draft.ph} comprising:</p>
 <table><tr><th>INCI</th><th>wt%</th></tr>${draft.ingredients.map((i) => `<tr><td>${i.inci}</td><td>${i.pct}</td></tr>`).join("")}</table>
@@ -385,7 +385,7 @@ function IdfModal({ draft, results, onClose }: { draft: Draft; results: Result[]
           <Button
             variant="primary"
             onClick={() => {
-              toast(`Invention disclosure sent to ${CURRENT_USER.name}`);
+              toast(`Invention disclosure sent to ${WELLA_IP_MANAGER}`);
               onClose();
             }}
           >

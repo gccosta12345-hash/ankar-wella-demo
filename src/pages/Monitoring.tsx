@@ -7,7 +7,7 @@ import { FORMULATION_COUNT, getFormulation } from "../data/formulations";
 import { ALERT_PROFILES, CURRENT_WEEK, WEEKS, weekLabel } from "../data/patents";
 import { byRisk, getWeekScreening } from "../data/screening";
 import type { Risk } from "../data/types";
-import { STATUSES, useAssistantContext, useStore } from "../store";
+import { CURRENT_USER, STATUSES, useAssistantContext, useStore } from "../store";
 
 const PAGE = 25;
 
@@ -294,7 +294,7 @@ function AlertsModal({ open, onClose }: { open: boolean; onClose: () => void }) 
                 variant="primary"
                 disabled={!name.trim()}
                 onClick={() => {
-                  setProfiles((ps) => [...ps, { id: name, name, query: query || "(hair OR keratin*)", categories: [], frequency: "Weekly", owner: "Isilay Keser", active: true }]);
+                  setProfiles((ps) => [...ps, { id: name, name, query: query || "(hair OR keratin*)", categories: [], frequency: "Weekly", owner: CURRENT_USER.name, active: true }]);
                   setAdding(false);
                   setName("");
                   setQuery("");

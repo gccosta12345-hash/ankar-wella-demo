@@ -14,7 +14,9 @@ export interface Comment {
   text: string;
 }
 
-export const CURRENT_USER = { name: "Isilay Keser", initials: "IK", role: "IP Manager, Wella" };
+// The signed-in user shown in the app. Wella's IP manager is a separate person in the demo data.
+export const CURRENT_USER = { name: "Gustavo Costa", initials: "GC", role: "Ankar" };
+export const WELLA_IP_MANAGER = "Isilay Keser";
 
 const SEED_COMMENTS: Record<string, Comment[]> = {
   EP4812337A1: [
